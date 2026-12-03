@@ -87,3 +87,7 @@
   core lets a channel refuse the system messages.
 - `validityPeriod` setting (an alarm SMS arriving a day late is useless).
 - Delivery reports (needs an inbound webhook, Gladys Plus).
+
+## Next patch
+
+- Review r2 minors (`_lots/lot27/reviews/clickatell-r2.md`): the 5xx pause test in `test/realclock.test.js:80` has a 90 s upper bound, too tight under heavy load (93.9 s seen), raise it to ~150 000 ms; `testSend` (`src/app.js:673`) says "configuration not read yet" when no number is allowed (nothing is sent).
