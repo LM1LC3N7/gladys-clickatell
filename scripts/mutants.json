@@ -1,0 +1,350 @@
+[
+  {
+    "name": "cap: SMS never reached",
+    "file": "src/app.js",
+    "from": "if (this.used(mono) + parts > config.maxPerDay) return 'cap';",
+    "to": ""
+  },
+  {
+    "name": "cap: window halved",
+    "file": "src/app.js",
+    "from": "mono - s.mono < CAP_WINDOW",
+    "to": "mono - s.mono < CAP_WINDOW / 2"
+  },
+  {
+    "name": "cap: a send that may have left given back",
+    "file": "src/app.js",
+    "from": "if (err.sent !== 'maybe') this.release(entry);",
+    "to": "this.release(entry);"
+  },
+  {
+    "name": "cap: a send that surely failed kept",
+    "file": "src/app.js",
+    "from": "if (err.sent !== 'maybe') this.release(entry);",
+    "to": ""
+  },
+  {
+    "name": "cap: future /data date dropped",
+    "file": "src/app.js",
+    "from": "const age = Math.max(0, wall - itemWall);\n      if (age >= CAP_WINDOW) continue;",
+    "to": "const age = wall - itemWall;\n      if (age < 0 || age >= CAP_WINDOW) continue;"
+  },
+  {
+    "name": "cap: counted after the request",
+    "file": "src/app.js",
+    "from": "    this.sends.push(entry);\n    const saved = await this.save();",
+    "to": "    const saved = await this.save();\n    this.sends.push(entry);"
+  },
+  {
+    "name": "numbers: action numbers not checked against the list",
+    "file": "src/app.js",
+    "from": "if (numbers.some((n) => !config.recipients.includes(n))) throw new NotSent('not_listed');",
+    "to": ""
+  },
+  {
+    "name": "numbers: list not read again before the request",
+    "file": "src/app.js",
+    "from": "if (!late && !config.recipients.includes(to)) late = 'not_listed';",
+    "to": ""
+  },
+  {
+    "name": "numbers: national accepted",
+    "file": "src/phone.js",
+    "from": "else if (/^0\\d{6,14}$/.test(compact)) throw new PhoneError('national', masked);",
+    "to": "else if (/^0\\d{6,14}$/.test(compact)) digits = compact.slice(1);"
+  },
+  {
+    "name": "refusal: not checked",
+    "file": "src/app.js",
+    "from": "if (!button && this.isRefused(credentialsOf(config))) return 'refused';",
+    "to": ""
+  },
+  {
+    "name": "refusal: buttons blocked too",
+    "file": "src/app.js",
+    "from": "if (!button && this.isRefused(",
+    "to": "if (this.isRefused("
+  },
+  {
+    "name": "refusal: never set",
+    "file": "src/app.js",
+    "from": "      this.markRefused(credentialsOf(config));\n    } else if",
+    "to": "      // none\n    } else if"
+  },
+  {
+    "name": "refusal: one mark only compared",
+    "file": "src/app.js",
+    "from": "LABELS.every((l, i) => keyMark(this.salt, credentials, l) === this.refusedMark[i]),",
+    "to": "keyMark(this.salt, credentials, 'a') === this.refusedMark[0],"
+  },
+  {
+    "name": "refusal: lifted by a save without change",
+    "file": "src/app.js",
+    "from": "if (before !== undefined && before !== credentialsOf(this.config) && this.refusedMark) {",
+    "to": "if (before !== undefined && this.refusedMark) {"
+  },
+  {
+    "name": "refusal: 401 of the account route marks",
+    "file": "src/app.js",
+    "from": "if (err.code !== 'refused') this.onFailure(err, config);",
+    "to": "this.onFailure(err, config);"
+  },
+  {
+    "name": "refusal: error 1 ignored",
+    "file": "src/http.js",
+    "from": "  1: 'refused',\n",
+    "to": ""
+  },
+  {
+    "name": "answer: accepted not required",
+    "file": "src/http.js",
+    "from": "if (message?.accepted === true && !json?.error) {",
+    "to": "if (message && !json?.error) {"
+  },
+  {
+    "name": "answer: unknown status taken as not sent",
+    "file": "src/http.js",
+    "from": "  throw new SendError(json === undefined ? 'unreadable' : 'unknown_status', {\n    status,\n    sent: 'maybe',",
+    "to": "  throw new SendError(json === undefined ? 'unreadable' : 'unknown_status', {\n    status,\n    sent: 'no',"
+  },
+  {
+    "name": "answer: refused recipient stops all",
+    "file": "src/app.js",
+    "from": "const STOPS_ALL = new Set([\n  'refused',",
+    "to": "const STOPS_ALL = new Set([\n  'recipient',\n  'refused',"
+  },
+  {
+    "name": "answer: credit does not stop the next",
+    "file": "src/app.js",
+    "from": "  'refused',\n  'ip',\n  'credit',\n",
+    "to": "  'refused',\n  'ip',\n"
+  },
+  {
+    "name": "http: 5xx to a send not maybe",
+    "file": "src/http.js",
+    "from": "if (status >= 500) throw new SendError('server', { status, sent: unknown, detail: code });",
+    "to": "if (status >= 500) throw new SendError('server', { status, detail: code });"
+  },
+  {
+    "name": "http: timeout to a send not maybe",
+    "file": "src/http.js",
+    "from": "return new SendError('timeout', { sent: sentIfUnknown });",
+    "to": "return new SendError('timeout', { sent: 'no' });"
+  },
+  {
+    "name": "http: redirect followed",
+    "file": "src/http.js",
+    "from": "redirect: 'manual',",
+    "to": "redirect: 'follow',"
+  },
+  {
+    "name": "http: answer not bounded",
+    "file": "src/http.js",
+    "from": "if (size > limit) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "pause: not checked",
+    "file": "src/app.js",
+    "from": "    if (this.paused(mono)) return 'paused';\n    for (const issue",
+    "to": "    for (const issue"
+  },
+  {
+    "name": "pause: 5xx does not pause",
+    "file": "src/app.js",
+    "from": "    } else if (err.code === 'server') {\n      this.setPause(PAUSE_MIN * 2 ** this.pause.streak, 'server');",
+    "to": "    } else if (err.code === 'server') {\n      // none"
+  },
+  {
+    "name": "pause: Retry-After ignored",
+    "file": "src/app.js",
+    "from": "this.setPause(err.retryAfter ?? PAUSE_MIN * 2 ** this.pause.streak, 'rate_limited');",
+    "to": "this.setPause(PAUSE_MIN, 'rate_limited');"
+  },
+  {
+    "name": "pause: not bounded above",
+    "file": "src/app.js",
+    "from": "const delay = Math.min(PAUSE_MAX, Math.max(grow ? PAUSE_MIN : 1, ms));",
+    "to": "const delay = Math.max(grow ? PAUSE_MIN : 1, ms);"
+  },
+  {
+    "name": "pause: not restored from /data",
+    "file": "src/app.js",
+    "from": "if (mono + left > this.pause.untilMono) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "queue: not bounded",
+    "file": "src/app.js",
+    "from": "if (this.waiting >= MAX_QUEUE) throw new NotSent('queue_full');\n\n",
+    "to": "\n"
+  },
+  {
+    "name": "queue: deadline ignored",
+    "file": "src/app.js",
+    "from": "if (deadline - mono < SEND_MARGIN) return 'time';",
+    "to": ""
+  },
+  {
+    "name": "stop: generation not checked before the request",
+    "file": "src/app.js",
+    "from": "if (!this.running || gen !== this.generation) return 'stopped';",
+    "to": "if (false) return 'stopped';"
+  },
+  {
+    "name": "data: send before /data read",
+    "file": "src/app.js",
+    "from": "if (this.dataState === undefined) throw new NotSent('data_pending');\n  }\n\n  restore",
+    "to": "  }\n\n  restore"
+  },
+  {
+    "name": "data: unreadable overwritten",
+    "file": "src/app.js",
+    "from": "if (this.dataState !== 'ok' && this.dataState !== 'missing') return false;",
+    "to": "if (false) return false;"
+  },
+  {
+    "name": "config: blocking issue ignored",
+    "file": "src/app.js",
+    "from": "for (const issue of BLOCKING) if (config.issues.includes(issue)) throw new NotSent(issue);",
+    "to": ""
+  },
+  {
+    "name": "config: getConfig not retried",
+    "file": "src/app.js",
+    "from": "        this.configTimer = this.timers.setTimeout(() => {\n          this.configTimer = undefined;\n          if (this.running && gen === this.generation) this.readConfig(gen);",
+    "to": "        this.configTimer = this.timers.setTimeout(() => {\n          this.configTimer = undefined;"
+  },
+  {
+    "name": "text: not cut",
+    "file": "src/text.js",
+    "from": "if (unitsOf(text, encoding) > room) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "secret: whole number logged",
+    "file": "src/app.js",
+    "from": "`SMS accepted by Clickatell for ${mask(to)}",
+    "to": "`SMS accepted by Clickatell for ${to}"
+  },
+  {
+    "name": "data: spare SMS budget never reached",
+    "file": "src/app.js",
+    "from": "if (this.unsafe(unsaved) && this.used(mono, true) + parts > SPARE_SMS) return 'data_unsafe';",
+    "to": ""
+  },
+  {
+    "name": "data: a failed save before the request ignored",
+    "file": "src/app.js",
+    "from": "unsaved: !saved,",
+    "to": "unsaved: false,"
+  },
+  {
+    "name": "data: spare budget counts every send",
+    "file": "src/app.js",
+    "from": "if (spare && !s.spare) continue;",
+    "to": ""
+  },
+  {
+    "name": "data: spare sends not marked",
+    "file": "src/app.js",
+    "from": "entry.spare = !saved;",
+    "to": ""
+  },
+  {
+    "name": "data: a list of sends that does not read accepted",
+    "file": "src/app.js",
+    "from": "if (result.status === 'ok' && !Array.isArray(data.sends)) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "data: an entry with a bad date ignored",
+    "file": "src/app.js",
+    "from": "const itemWall = goodWall ? item.wall : wall;",
+    "to": "if (!goodWall) continue;\n      const itemWall = item.wall;"
+  },
+  {
+    "name": "data: an entry with bad parts ignored",
+    "file": "src/app.js",
+    "from": "const itemWall = goodWall ? item.wall : wall;",
+    "to": "if (!goodParts) continue;\n      const itemWall = goodWall ? item.wall : wall;"
+  },
+  {
+    "name": "http: a 4xx not documented as a refusal gives the slot back",
+    "file": "src/http.js",
+    "from": "throw new SendError('http', { status, detail: code, sent: unknown });",
+    "to": "throw new SendError('http', { status, detail: code });"
+  },
+  {
+    "name": "numbers: recipients of another type mean every number",
+    "file": "src/app.js",
+    "from": "if (rawRecipients !== undefined && rawRecipients !== null && typeof rawRecipients !== 'string')\n      throw new NotSent('bad_number');",
+    "to": ""
+  },
+  {
+    "name": "refusal: credentials not compared in applyConfig",
+    "file": "src/app.js",
+    "from": "if (before !== undefined && before !== credentialsOf(this.config) && this.refusedMark) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "send: configuration issues not read again before the request",
+    "file": "src/app.js",
+    "from": "    for (const issue of BLOCKING) if (config.issues.includes(issue)) return issue;\n    // A button",
+    "to": "    // A button"
+  },
+  {
+    "name": "send: nothing read again after the save",
+    "file": "src/app.js",
+    "from": "let late = this.blocked({",
+    "to": "let late = undefined && this.blocked({"
+  },
+  {
+    "name": "answer: a global error beside accepted ignored",
+    "file": "src/http.js",
+    "from": "if (message?.accepted === true && !json?.error) {",
+    "to": "if (message?.accepted === true) {"
+  },
+  {
+    "name": "answer: internal error 18 taken as not sent",
+    "file": "src/http.js",
+    "from": "if (code && REFUSED_CODES[code] && !SERVER_CODES.has(code)) {",
+    "to": "if (code && (REFUSED_CODES[code] || SERVER_CODES.has(code))) {"
+  },
+  {
+    "name": "http: 403 gives the slot back",
+    "file": "src/http.js",
+    "from": "if (status === 400 || status === 401 || status === 402 || status === 404) {",
+    "to": "if (status === 400 || status === 401 || status === 402 || status === 403 || status === 404) {"
+  },
+  {
+    "name": "http: error 43 not a pause",
+    "file": "src/http.js",
+    "from": "    if (code === 43) throw rateLimited();\n",
+    "to": ""
+  },
+  {
+    "name": "refusal: error 7 marks the key",
+    "file": "src/http.js",
+    "from": "  7: 'ip',\n",
+    "to": ""
+  },
+  {
+    "name": "answer: USA refusal stops all",
+    "file": "src/app.js",
+    "from": "  'parts',\n  'rate_limited',",
+    "to": "  'parts',\n  'usa',\n  'rate_limited',"
+  },
+  {
+    "name": "body: number sent with its +",
+    "file": "src/app.js",
+    "from": "to: to.slice(1)",
+    "to": "to"
+  },
+  {
+    "name": "config: bad sender number accepted",
+    "file": "src/config.js",
+    "from": "if (sender === undefined) issues.push('bad_sender');",
+    "to": ""
+  }
+]
