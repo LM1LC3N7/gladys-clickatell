@@ -81,7 +81,7 @@ const SERVER_CODES = new Set([18, 19]);
 
 /** Connection failures that happen before the request is written: nothing left. */
 const BEFORE_SENDING =
-  /^(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|EHOSTUNREACH|ENETUNREACH|EADDRNOTAVAIL|UND_ERR_CONNECT_TIMEOUT|ERR_TLS_|CERT_|DEPTH_ZERO|SELF_SIGNED|UNABLE_TO_|ERR_SSL_)/;
+  /^(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|EHOSTUNREACH|ENETUNREACH|EADDRNOTAVAIL|UND_ERR_CONNECT_TIMEOUT|ERR_TLS_|CERT_|DEPTH_ZERO|SELF_SIGNED|UNABLE_TO_)/;
 
 /** Retry-After (seconds or an HTTP date) -> milliseconds, undefined when absent or invalid. */
 export function retryAfterMs(value, now) {
@@ -216,6 +216,11 @@ export async function request(
       ),
     });
   };
+  // A refusal status whose body says the message was accepted contradicts
+  // itself: the message may have left.
+  if (parse(text)?.messages?.[0]?.accepted === true) {
+    throw new SendError('http', { status, detail: code, sent: unknown });
+  }
   if (status === 429) throw rateLimited();
   // A 5xx to a send: Clickatell may have taken it before failing.
   if (status >= 500) throw new SendError('server', { status, sent: unknown, detail: code });

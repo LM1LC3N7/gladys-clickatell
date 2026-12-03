@@ -346,5 +346,35 @@
     "file": "src/config.js",
     "from": "if (sender === undefined) issues.push('bad_sender');",
     "to": ""
+  },
+  {
+    "name": "save: a write over 3 s counted as saved",
+    "file": "src/app.js",
+    "from": "return outcome === 'ok';\n    } catch",
+    "to": "return true;\n    } catch"
+  },
+  {
+    "name": "keys: one fingerprint label only",
+    "file": "src/app.js",
+    "from": "const LABELS = ['a', 'b'];",
+    "to": "const LABELS = ['a'];"
+  },
+  {
+    "name": "test button: sends to every number when the config is not read",
+    "file": "src/app.js",
+    "from": "recipients: phone || first,",
+    "to": "recipients: phone || '',"
+  },
+  {
+    "name": "network: ERR_SSL_ counted as before the send",
+    "file": "src/http.js",
+    "from": "|UNABLE_TO_)/",
+    "to": "|UNABLE_TO_|ERR_SSL_)/"
+  },
+  {
+    "name": "answer: a 4xx saying accepted is a certain refusal",
+    "file": "src/http.js",
+    "from": "if (parse(text)?.messages?.[0]?.accepted === true) {",
+    "to": "if (false) {"
   }
 ]

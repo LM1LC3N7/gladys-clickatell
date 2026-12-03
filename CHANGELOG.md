@@ -32,5 +32,10 @@ the notes of the version's GitHub Release.
   (60 s, doubled, 6 h at most); a key refused for sending (401, error 1) not
   used again by a scene until it changes or a button succeeds; the error codes
   of the One API read per message.
+- The "Send a test SMS" button sends to one allowed number only (the first
+  one when none is typed), never to all of them, and sends nothing while the
+  configuration cannot be read; an answer 4xx whose body says `accepted: true`
+  counts as a message that may have left; a TLS record error (`ERR_SSL_`)
+  is not taken for a failure before the send.
 - Numbers masked in the logs; the key never logged nor kept in `/data`.
 - `THIRD_PARTY_NOTICES.md`, shipped in the image with `LICENSE`.

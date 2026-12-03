@@ -63,6 +63,13 @@ test('each status says whether the message may have left', async () => {
     ['ENOTFOUND', 'network', 'no'],
     ['ECONNREFUSED', 'network', 'no'],
     ['CERT_HAS_EXPIRED', 'network', 'no'],
+    ['ERR_SSL_BAD_RECORD_MAC', 'network', 'maybe'],
+    [
+      json({ messages: [{ accepted: true, apiMessageId: 'abcdef0123456789' }] }, 400),
+      'http',
+      'maybe',
+    ],
+    [json({ messages: [{ accepted: true }] }, 429), 'http', 'maybe'],
     [json({}, 500), 'server', 'maybe'],
     [json({}, 503), 'server', 'maybe'],
     [globalError(19, 503), 'server', 'maybe'],

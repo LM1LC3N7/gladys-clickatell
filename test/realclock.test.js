@@ -60,7 +60,7 @@ async function firstAccepted({ app, clock }, step, limit) {
   const start = clock.monotonic();
   while (clock.monotonic() - start < limit) {
     const at = clock.monotonic();
-    const out = await app.send({ text: 'x', budget: 55_000 }).catch(() => undefined);
+    const out = await app.send({ text: 'x', budget: 55_000 * clock.speed }).catch(() => undefined);
     if (out?.accepted) return at;
     await clock.sleep(step);
   }
@@ -73,7 +73,8 @@ test('real clock: the pause after a 5xx lasts 60 s, never less', async (t) => {
     status: (n) => (n === 1 ? 503 : 202),
     config: { api_key: ['Test', 'Key', '0123456789'].join('-'), recipients: '+33612345678' },
   });
-  await b.app.send({ text: 'x', budget: 55_000 });
+  await b.app.send({ text: 'x', budget: 55_000 * b.clock.speed });
+  assert.equal(b.requests.length, 1, 'the first send went');
   const failedAt = b.requests[0].at;
   const at = await firstAccepted(b, 2_000, 200_000);
   const gap = at - failedAt;
@@ -91,15 +92,35 @@ test('real clock: the daily cap frees a slot 24 hours after the send; nothing af
       max_sms_per_day: 1,
     },
   });
-  await b.app.send({ text: 'x', budget: 55_000 });
-  const sentAt = b.requests[0].at;
-  const at = await firstAccepted(b, 24 * 60_000, 3 * 24 * 60 * 60_000);
-  const gap = at - sentAt;
-  assert.ok(
-    gap >= 24 * 60 * 60_000 && gap <= 48 * 60 * 60_000,
-    `slot freed after ${Math.round(gap / 60_000)} min`,
-  );
+  // A budget of 55 REAL seconds (the clock is sped up 9600 times): a smaller
+  // one would refuse the send for "time" when the machine is busy.
+  const budget = 55_000 * b.clock.speed;
+  const first = await b.app.send({ text: 'x', budget });
+  assert.equal(first.accepted, 1, `the first send went (${[...first.reasons]})`);
+  assert.equal(b.requests.length, 1);
+  // The cap counts a send from its reservation, before its request leaves: the
+  // gap is measured between the two reservations, never from the server's
+  // receipt times (they carry the request latencies, sped up 9600 times).
+  const reserved = b.app.sends[0].mono;
+  const tries = [];
+  const start = b.clock.monotonic();
+  while (b.clock.monotonic() - start < 3 * 24 * 60 * 60_000) {
+    const out = await b.app.send({ text: 'x', budget });
+    tries.push({ accepted: out.accepted, reasons: [...out.reasons] });
+    if (out.accepted) break;
+    await b.clock.sleep(24 * 60_000);
+  }
+  const last = tries.at(-1);
+  assert.equal(last.accepted, 1, 'a slot was freed');
   assert.equal(b.requests.length, 2);
+  for (const refused of tries.slice(0, -1)) {
+    assert.deepEqual(refused.reasons, ['cap'], 'refused by the cap, not for another reason');
+  }
+  const gap = b.app.sends.at(-1).mono - reserved;
+  assert.ok(gap >= 24 * 60 * 60_000, `slot freed after ${Math.round(gap / 60_000)} min`);
+  // Upper bound: the attempts are 24 simulated minutes apart, and a late timer
+  // (a busy machine) adds to each; 48 h leaves 150 ms of lateness per step.
+  assert.ok(gap <= 48 * 60 * 60_000, `slot freed after ${Math.round(gap / 60_000)} min`);
   await b.app.stop();
   const timers = b.clock.timersSet;
   await b.clock.sleep(2 * 24 * 60 * 60_000);

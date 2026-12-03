@@ -85,7 +85,18 @@ test('one version everywhere, semver, never pinned', () => {
   assert.equal(manifest.docker_image, `ghcr.io/lm1lc3n7/gladys-clickatell:${pkg.version}`);
   assert.match(manifest.gladys_version, /^>=\d+\.\d+\.\d+$/, 'a range, never one version');
   assert.equal(pkg.scripts.test, 'node --test --test-timeout=60000');
-  assert.equal(pkg.dependencies['@gladysassistant/integration-sdk'], '^0.16.1');
+  // The SDK range is read, never written here: a Dependabot bump must not break the CI.
+  const sdkRange = pkg.dependencies['@gladysassistant/integration-sdk'];
+  assert.match(sdkRange, /^\^\d+\.\d+\.\d+$/, 'a caret range');
+  const locked = lock.packages['node_modules/@gladysassistant/integration-sdk'].version;
+  const [rMajor, rMinor, rPatch] = sdkRange.slice(1).split('.').map(Number);
+  const [lMajor, lMinor, lPatch] = locked.split('.').map(Number);
+  assert.equal(lMajor, rMajor, 'the lock is inside the range');
+  if (rMajor === 0) assert.equal(lMinor, rMinor, 'the lock is inside the range');
+  assert.ok(
+    lMinor > rMinor || (lMinor === rMinor && lPatch >= rPatch) || lMajor > rMajor,
+    'the lock is not below the range',
+  );
 });
 
 test('every text is bilingual, and the words the rules forbid are absent', () => {

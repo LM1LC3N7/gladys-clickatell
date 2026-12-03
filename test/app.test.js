@@ -404,12 +404,14 @@ test('new credentials during the run are always tried, even if both marks match'
   // Find a new key whose two 8-bit marks collide with the refused ones.
   const { salt, refused } = store.data;
   let other;
-  for (let i = 0; !other; i += 1) {
+  // Bounded (about 65 536 tries expected): a mutant must fail here, never hang.
+  for (let i = 0; !other && i < 1_000_000; i += 1) {
     const creds = credentialsOf(normalizeConfig({ ...BASE_CONFIG, api_key: `${KEY}-${i}` }));
     if (keyMark(salt, creds, 'a') === refused[0] && keyMark(salt, creds, 'b') === refused[1]) {
       other = `${KEY}-${i}`;
     }
   }
+  assert.ok(other, 'a colliding key was found');
   await ctx.gladys.fake.configUpdated({ ...BASE_CONFIG, api_key: other });
   assert.equal((await ctx.scene({ text: 'x' })).success, true);
   assert.equal(store.data.refused, null);
@@ -427,12 +429,13 @@ test('after a restart, a key matching one mark only is tried', async () => {
   const salt = 'd'.repeat(32);
   const refused = [keyMark(salt, CREDS, 'a'), keyMark(salt, CREDS, 'b')];
   let other;
-  for (let i = 0; !other; i += 1) {
+  for (let i = 0; !other && i < 1_000_000; i += 1) {
     const creds = credentialsOf(normalizeConfig({ ...BASE_CONFIG, api_key: `${KEY}-${i}` }));
     if (keyMark(salt, creds, 'a') === refused[0] && keyMark(salt, creds, 'b') !== refused[1]) {
       other = `${KEY}-${i}`;
     }
   }
+  assert.ok(other, 'a key matching one mark only was found');
   const store = createMemoryStore({ salt, refused, sends: [] });
   const blocked = await setup({ store });
   assert.match((await blocked.scene({ text: 'x' })).error, /refused/);
@@ -923,6 +926,69 @@ test('a /data save that fails: 2 SMS at most, until a save works again', async (
   await ctx.app.stop();
 });
 
+test('a /data save that takes more than 3 s: 2 SMS at most, like a save that fails', async () => {
+  const store = createMemoryStore();
+  const save = store.save;
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  let slow = false;
+  store.save = async (next) => {
+    if (slow) await gate;
+    return save(next);
+  };
+  const ctx = await setup({ store, config: { ...ONE, max_sms_per_day: 20 } });
+  assert.equal((await ctx.scene({ text: 'saved' })).success, true);
+  slow = true;
+  const sendSlow = async (text) => {
+    const pending = ctx.scene({ text });
+    // Each save of the send (before, then after its request) times out in turn.
+    for (let i = 0; i < 4; i += 1) await ctx.clock.advance(3200);
+    return pending;
+  };
+  assert.equal((await sendSlow('a')).success, true);
+  assert.equal((await sendSlow('b')).success, true);
+  const third = await sendSlow('c');
+  assert.match(third.error, /could not be written: 2 SMS per 24 hours at most/);
+  assert.equal(ctx.api.sends().length, 3);
+  await ctx.wait(0);
+  assert.match(status(ctx.gladys).message.en, /could not be written: until it is, 2 SMS/);
+  release();
+  await ctx.app.stop();
+});
+
+test('the test button never sends to every number: the config is read first, or nothing goes', async () => {
+  let calls = 0;
+  const ctx = await setup({
+    getConfig: async () => {
+      calls += 1;
+      // The first read is the SDK's own, inside connect(); the app's one fails.
+      if (calls === 2) throw new Error('down');
+      return BASE_CONFIG;
+    },
+  });
+  // The first read failed: the button reads it again and sends to the first number only.
+  const ack = await ctx.gladys.fake.action('send_test', {});
+  assert.match(ack.data.message.en, /1 SMS accepted/);
+  assert.deepEqual(
+    ctx.api.sends().map((s) => s.body.messages[0].to),
+    [FR_TO],
+  );
+  await ctx.app.stop();
+  // Never read by the app: nothing is sent.
+  let calls2 = 0;
+  const down = await setup({
+    getConfig: async () => {
+      calls2 += 1;
+      if (calls2 > 1) throw new Error('down');
+      return BASE_CONFIG;
+    },
+  });
+  const nothing = await down.gladys.fake.action('send_test', {});
+  assert.match(nothing.data.message.en, /configuration is not read yet/);
+  assert.equal(down.api.sends().length, 0);
+  await down.app.stop();
+});
+
 test('/data really missing at the first start: the normal caps', async () => {
   const store = createMemoryStore();
   const ctx = await setup({ store, config: { ...ONE, max_sms_per_day: 20 } });
@@ -1046,12 +1112,14 @@ test('credentials changed at a reconnection lift the refusal, even if both marks
   ctx.api.handler = undefined;
   const { salt, refused } = store.data;
   let other;
-  for (let i = 0; !other; i += 1) {
+  // Bounded (about 65 536 tries expected): a mutant must fail here, never hang.
+  for (let i = 0; !other && i < 1_000_000; i += 1) {
     const creds = credentialsOf(normalizeConfig({ ...BASE_CONFIG, api_key: `${KEY}-${i}` }));
     if (keyMark(salt, creds, 'a') === refused[0] && keyMark(salt, creds, 'b') === refused[1]) {
       other = `${KEY}-${i}`;
     }
   }
+  assert.ok(other, 'a colliding key was found');
   config = { ...BASE_CONFIG, api_key: other };
   await ctx.app.connected();
   await ctx.wait(0);

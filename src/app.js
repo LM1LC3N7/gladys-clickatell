@@ -667,8 +667,13 @@ export class App {
       }
     }
     try {
+      // Never "every allowed number": the config is read first (bounded), and
+      // without it, or without a number, nothing is sent.
+      const config = await this.configForSend();
+      const first = config.recipients?.[0];
+      if (!phone && !first) throw new NotSent('config_unread');
       const out = await this.send({
-        recipients: phone || this.config?.recipients?.[0] || '',
+        recipients: phone || first,
         text: T.testText,
         budget: BUTTON_BUDGET,
         button: true,

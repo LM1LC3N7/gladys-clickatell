@@ -64,7 +64,15 @@
 - [ ] The real HTTP status of a message-level refusal of a single message
       (400 with the `messages` array, as the OpenAPI says, or 202/207).
 - [ ] Whether Clickatell answers 429 at all (no rate limit is published for
-      the One API); error 43 is handled.
+      the One API); error 43 is handled. A 429 is NOT documented by the One
+      API: it is treated as a certain refusal (slot given back, pause), as
+      HTTP says (RFC 6585), a deliberate exception to "an undocumented 4xx may
+      have left". To check on a real account.
+- [ ] The body of a 401: the OpenAPI gives `401 Unauthorized {}` (no body)
+      while the errors table puts error 7 (IP not approved) in a 401 too. A
+      401 without a readable code is taken for a refused key (as the spec
+      documents it): an IP not approved sent without a body would block the
+      scenes until the test button or a new key. To check on a real account.
 - [ ] The answer of `/v1/balance` with a bad key (401 assumed, only 200 and
       404 are documented).
 - [ ] Whether the account's maximum number of parts (error 100) is below 10 by
