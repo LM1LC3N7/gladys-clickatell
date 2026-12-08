@@ -155,3 +155,5 @@ at the last send, configuration not read yet (new try after 5 s, 10 s, 30 s, 1 m
 - WhatsApp, also offered by the One API, is not used.
 - Clickatell does not publish a rate limit in the One API description; the module sends one request at
   a time and follows a rate-limit answer if one comes.
+
+Clickatell and its logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by their respective owner.

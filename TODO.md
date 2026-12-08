@@ -58,6 +58,7 @@
 - No `countries` (worldwide), so `gladys_version: ">=5.1.0"`.
 - CI: `timeout-minutes: 30` added to both jobs of `.github/workflows/ci.yml`
   (as in gladys-clicksend).
+- 2026-12-08 — Logo: permitted; no logo clause found; logo = inline SVG of the header of https://www.clickatell.com/ ; holder not readable (legal pages 404), so 'their respective owner'.
 
 ## To confirm
 

@@ -166,3 +166,5 @@ toutes les 5 min), `/data` illisible ou trop lent, `/data` non écrit.
 - WhatsApp, que la One API propose aussi, n'est pas utilisé.
 - Clickatell ne publie pas de limite de débit dans la description de la One API ; le module envoie une
   requête à la fois et suit une réponse de limite de débit si elle vient.
+
+Clickatell et son logo sont des marques de leur titulaire. Cette intégration est non officielle, sans lien avec leur titulaire ni approuvée par lui.
